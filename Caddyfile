@@ -1,0 +1,31 @@
+{
+	auto_https off
+	admin off
+}
+
+:5432 {
+	@health path /health
+	@openai path /v1 /v1/*
+
+	route {
+		respond @health "OK" 200
+
+		reverse_proxy @openai https://api.openai.com {
+			header_up Host api.openai.com
+			flush_interval -1
+
+			transport http {
+				tls_server_name api.openai.com
+				dial_timeout 10s
+				response_header_timeout 5m
+			}
+		}
+
+		respond 404
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

@@ -1,0 +1,8 @@
+services:
+  openai-proxy:
+    build:
+      context: .
+    container_name: openai-proxy
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
